@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import type { User } from '@supabase/supabase-js'
 
 import { CommunitySidebarNav } from '@/components/community/CommunitySidebarNav'
 import { COMMUNITY_SPACES, type CommunitySpaceId } from '@/lib/community/constants'
-import { createClient } from '@/utils/supabase/server'
+import { COMMUNITY_READ_ONLY_MESSAGE } from '@/lib/community/read-only'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -36,109 +35,18 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/community/leaderboard', label: 'Leaderboard' },
 ]
 
-type CommunitySessionProfile = {
-  displayName: string
-  username: string
-  karmaPoints: number
-}
-
-type CommunitySession = {
-  user: User
-  profile: CommunitySessionProfile | null
-}
-
-async function getCommunitySession(): Promise<CommunitySession | null> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser()
-
-  if (error) {
-    if (error.message !== 'Auth session missing!') {
-      console.error('[community] session lookup failed:', error.message)
-    }
-    return null
-  }
-
-  if (!user) return null
-
-  const { data: profileRow, error: profileError } = await supabase
-    .from('profiles')
-    .select('display_name, username, karma_points')
-    .eq('id', user.id)
-    .maybeSingle<{
-      display_name: string | null
-      username: string
-      karma_points: number | null
-    }>()
-
-  if (profileError) {
-    console.error('[community] profile lookup failed:', profileError.message)
-  }
-
-  const profile = profileRow
-    ? {
-        displayName: profileRow.display_name?.trim() || profileRow.username,
-        username: profileRow.username,
-        karmaPoints: profileRow.karma_points ?? 0,
-      }
-    : null
-
-  return { user, profile }
-}
-
-function SessionBadge({ session }: { session: CommunitySession | null }) {
-  if (!session) {
-    return (
-      <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-4">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-          Guest Mode
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-          Browse threads, spaces, and the leaderboard. The lounge is open for reading.
-        </p>
-      </div>
-    )
-  }
-
-  const { user, profile } = session
-  const displayName =
-    profile?.displayName ??
-    user.user_metadata?.full_name ??
-    user.user_metadata?.name ??
-    user.email?.split('@')[0] ??
-    'Member'
-
+function ReadOnlyBadge() {
   return (
-    <div className="rounded-xl border border-emerald-900/50 bg-emerald-950/20 p-4">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-500/80">
-        Session Active
+    <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-4">
+      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+        Read-only lounge
       </p>
-      {profile ? (
-        <Link
-          href={`/community/u/${profile.username}`}
-          className="mt-2 block font-mono text-sm font-bold text-zinc-100 underline-offset-4 transition hover:text-amber-500 hover:underline"
-        >
-          {displayName}
-        </Link>
-      ) : (
-        <p className="mt-2 font-mono text-sm font-bold text-zinc-100">{displayName}</p>
-      )}
-      {profile ? (
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-          {profile.karmaPoints} karma
-        </p>
-      ) : user.email ? (
-        <p className="mt-1 truncate font-mono text-[10px] text-zinc-500">{user.email}</p>
-      ) : null}
+      <p className="mt-2 text-xs leading-relaxed text-zinc-400">{COMMUNITY_READ_ONLY_MESSAGE}</p>
     </div>
   )
 }
 
-export default async function CommunityLayout({ children }: CommunityLayoutProps) {
-  const session = await getCommunitySession()
-
+export default function CommunityLayout({ children }: CommunityLayoutProps) {
   return (
     <div className="-mx-4 flex min-h-[calc(100vh-8rem)] flex-col bg-[#0a0a0a] font-mono text-zinc-100 sm:-mx-6 lg:flex-row">
       <aside
@@ -162,7 +70,7 @@ export default async function CommunityLayout({ children }: CommunityLayoutProps
         <CommunitySidebarNav items={NAV_ITEMS} />
 
         <div className="mt-auto border-t border-zinc-900 p-4">
-          <SessionBadge session={session} />
+          <ReadOnlyBadge />
         </div>
       </aside>
 

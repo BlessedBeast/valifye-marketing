@@ -10,6 +10,7 @@ import {
 } from '@/lib/community/comment-schema'
 import { runPreWriteGate, scheduleModeration } from '@/lib/community/moderation'
 import type { RequestFingerprint } from '@/lib/community/types'
+import { rejectCommunityWrite } from '@/lib/community/read-only'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { createClient } from '@/utils/supabase/server'
 
@@ -187,36 +188,8 @@ export async function toggleCommunityUpvote(
   targetType: UpvoteTargetType,
   threadSlug?: string
 ): Promise<ToggleUpvoteResult> {
-  const parsed = upvoteTargetSchema.safeParse({ targetId, targetType })
-  if (!parsed.success) {
-    return {
-      upvoteCount: 0,
-      userHasUpvoted: false,
-      error: parsed.error.issues[0]?.message ?? 'Invalid upvote target.',
-    }
-  }
-
-  let userId: string
-  try {
-    userId = await requireAuthenticatedUserId()
-  } catch {
-    return { upvoteCount: 0, userHasUpvoted: false, error: 'Unauthorized' }
-  }
-
-  const result = await toggleUpvoteRecord(
-    userId,
-    parsed.data.targetId,
-    parsed.data.targetType
-  )
-
-  if (!result.error) {
-    revalidatePath('/community')
-    if (threadSlug) {
-      revalidatePath(`/community/${threadSlug}`)
-    }
-  }
-
-  return result
+  const blocked = rejectCommunityWrite()
+  return { upvoteCount: 0, userHasUpvoted: false, error: blocked.error }
 }
 
 async function buildRequestFingerprint(
@@ -240,6 +213,8 @@ export async function createCommunityComment(
   postSlug: string,
   formData: FormData
 ): Promise<CreateCommentResult> {
+  return rejectCommunityWrite()
+
   const bodyValue = formData.get('body')
   const body = typeof bodyValue === 'string' ? bodyValue : ''
   const parentIdValue = formData.get('parentId')

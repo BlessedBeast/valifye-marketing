@@ -18,6 +18,7 @@ import {
   extractCommunityImageFiles,
   uploadCommunityImages,
 } from '@/lib/supabase/storage'
+import { rejectCommunityWrite } from '@/lib/community/read-only'
 import { createClient } from '@/utils/supabase/server'
 
 export type CreatePostState = {
@@ -28,6 +29,8 @@ export async function createCommunityPost(
   _prevState: CreatePostState,
   formData: FormData
 ): Promise<CreatePostState> {
+  return rejectCommunityWrite()
+
   const supabase = await createClient()
   const {
     data: { user },

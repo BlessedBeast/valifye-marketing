@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { rejectCommunityWrite } from '@/lib/community/read-only'
 import { createClient } from '@/utils/supabase/server'
 
 export type UpdateProfileResult = {
