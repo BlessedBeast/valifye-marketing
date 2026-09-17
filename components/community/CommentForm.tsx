@@ -95,7 +95,8 @@ export function CommentForm({
           isInline ? 'p-3' : 'p-4'
         )}
       >
-        Sign in to join the discussion and earn Karma for constructive reviews.
+        Replies are not available in guest mode. Browse the thread and upvote helpful
+        posts when you can.
       </div>
     )
   }

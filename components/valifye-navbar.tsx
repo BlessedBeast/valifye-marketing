@@ -66,6 +66,7 @@ function MobileAccordionLink({ item, onNavigate }: { item: NavDropdownItem; onNa
 
 export function ValifyeNavbar() {
   const pathname = usePathname()
+  const isCommunityRoute = pathname?.startsWith('/community') ?? false
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [intelOpen, setIntelOpen] = useState(false)
@@ -189,7 +190,7 @@ export function ValifyeNavbar() {
               Tools
             </Link>
 
-            <NavbarAuthButtons variant="desktop" />
+            {!isCommunityRoute ? <NavbarAuthButtons variant="desktop" /> : null}
           </nav>
 
           {/* Mobile toggle */}
@@ -314,9 +315,11 @@ export function ValifyeNavbar() {
                 Tools
               </Link>
 
-              <div className="mt-auto w-full shrink-0 border-t border-[#1f2937] pt-4">
-                <NavbarAuthButtons variant="mobile" />
-              </div>
+              {!isCommunityRoute ? (
+                <div className="mt-auto w-full shrink-0 border-t border-[#1f2937] pt-4">
+                  <NavbarAuthButtons variant="mobile" />
+                </div>
+              ) : null}
             </motion.div>
           </>
         ) : null}

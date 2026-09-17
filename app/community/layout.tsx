@@ -3,7 +3,6 @@ import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 
 import { CommunitySidebarNav } from '@/components/community/CommunitySidebarNav'
-import { CommunitySignInButton } from '@/components/community/CommunitySignInButton'
 import { COMMUNITY_SPACES, type CommunitySpaceId } from '@/lib/community/constants'
 import { createClient } from '@/utils/supabase/server'
 import { cn } from '@/lib/utils'
@@ -97,9 +96,8 @@ function SessionBadge({ session }: { session: CommunitySession | null }) {
           Guest Mode
         </p>
         <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-          Sign in to post, earn karma, and unlock spaces.
+          Browse threads, spaces, and the leaderboard. The lounge is open for reading.
         </p>
-        <CommunitySignInButton />
       </div>
     )
   }

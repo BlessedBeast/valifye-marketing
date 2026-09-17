@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -34,8 +35,6 @@ type CreateThreadFormProps = {
   todayTheme: DayTheme
   karmaPoints: number
 }
-
-const AUTH_REDIRECT_URL = 'https://app.valifye.com'
 
 export function CreateThreadForm({ todayTheme, karmaPoints }: CreateThreadFormProps) {
   const [isPending, startTransition] = useTransition()
@@ -334,16 +333,16 @@ export function CreateThreadForm({ todayTheme, karmaPoints }: CreateThreadFormPr
   )
 }
 
-export function GuestAuthPrompt() {
+export function GuestPostingUnavailable() {
   return (
     <div className="space-y-4 rounded-lg border border-border bg-card p-6">
-      <h2 className="text-lg font-semibold text-foreground">Sign in required</h2>
+      <h2 className="text-lg font-semibold text-foreground">Posting unavailable</h2>
       <p className="text-sm text-muted-foreground">
-        You need an active Valifye profile session to create community threads, earn
-        Karma, and unlock Launch space posting.
+        New threads cannot be created here right now. Browse the feed and join discussions
+        on existing threads.
       </p>
-      <Button asChild>
-        <a href={AUTH_REDIRECT_URL}>Sign in to Valifye</a>
+      <Button asChild variant="secondary">
+        <Link href="/community">Back to feed</Link>
       </Button>
     </div>
   )

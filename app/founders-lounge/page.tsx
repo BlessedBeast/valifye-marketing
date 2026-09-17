@@ -163,7 +163,7 @@ export default function FoundersLoungePage() {
               </Link>
             </div>
             <p className="mt-6 text-xs uppercase tracking-wider text-[#6b7280]">
-              Free to join · Google sign-in · No credit card
+              Free to browse · No credit card
             </p>
           </div>
         </section>

@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import {
   CreateThreadForm,
-  GuestAuthPrompt,
+  GuestPostingUnavailable,
 } from '@/components/community/CreateThreadForm'
 import { getCommunityProfile } from '@/lib/community/profile'
 import { getTodayTheme } from '@/lib/community/themes'
@@ -37,7 +37,7 @@ export default async function CreateThreadPage() {
       </header>
 
       {!user || !profile ? (
-        <GuestAuthPrompt />
+        <GuestPostingUnavailable />
       ) : (
         <CreateThreadForm todayTheme={todayTheme} karmaPoints={karmaPoints} />
       )}
