@@ -1,8 +1,7 @@
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 import { CityDirectoryClient, LocalCityHubRow } from './CityDirectoryClient'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const revalidate = 3600
 
 export default async function LocalReportsDirectoryPage() {
   const supabase = await createClient()

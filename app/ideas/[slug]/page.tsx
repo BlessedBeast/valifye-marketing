@@ -1,4 +1,10 @@
 export const revalidate = 86400
+// ISR for dynamic segments: render on first request, then cache.
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -14,7 +20,7 @@ import { AppConversionBridge } from '@/components/market/AppConversionBridge'
 import { CityIntelligenceBridge } from '@/components/CityIntelligenceBridge'
 import { getIdeaBySlug } from '@/lib/marketData'
 import { buildEngineMetadata } from '@/lib/seo'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 type Props = { params: Promise<{ slug: string }> }
 

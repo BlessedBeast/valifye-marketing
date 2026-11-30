@@ -4,8 +4,7 @@ import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
 import { getIndustryHubs } from '@/lib/reportData'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const revalidate = 3600
 
 export default async function IndustryDirectoryPage() {
   const hubs = await getIndustryHubs()

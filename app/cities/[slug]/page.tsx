@@ -1,7 +1,14 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MapPin, Activity, Database, ArrowRight, ShieldAlert, Globe } from 'lucide-react'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
+
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 type Props = { params: Promise<{ slug: string }> }
 

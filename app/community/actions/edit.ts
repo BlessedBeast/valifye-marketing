@@ -13,7 +13,7 @@ import {
   POST_STAGES,
   type PostStage,
 } from '@/lib/community/post-schema'
-import { rejectCommunityWrite } from '@/lib/community/read-only'
+import { COMMUNITY_IS_READ_ONLY, rejectCommunityWrite } from '@/lib/community/read-only'
 import { createClient } from '@/utils/supabase/server'
 
 export type UpdateContentResult = {
@@ -74,7 +74,7 @@ async function getAuthenticatedUserId(): Promise<string | null> {
 export async function updateCommunityComment(
   formData: FormData
 ): Promise<UpdateContentResult> {
-  return rejectCommunityWrite()
+  if (COMMUNITY_IS_READ_ONLY) return rejectCommunityWrite()
 
   const parsed = updateCommentSchema.safeParse({
     commentId: formData.get('commentId'),

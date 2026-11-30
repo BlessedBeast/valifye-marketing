@@ -10,10 +10,9 @@ import {
   summarizeGlobalMarketHubs,
   type GlobalHubSummary
 } from '@/lib/marketsStateHub'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+export const revalidate = 3600
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://valifye.com'
 const HUB_URL = `${SITE_URL}/markets`

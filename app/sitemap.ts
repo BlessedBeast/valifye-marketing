@@ -27,7 +27,7 @@ import {
 } from '@/lib/pseoPaths'
 import { buildMarketPath } from '@/lib/slugify'
 import { extractGlobalRegionHubCode } from '@/lib/marketsStateHub'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 export const revalidate = 3600
 export const dynamic = 'force-static'

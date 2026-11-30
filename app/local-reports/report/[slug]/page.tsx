@@ -9,7 +9,7 @@ import {
   BarChart3,
   MapPin,
 } from 'lucide-react'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
 import { buildCanonical, buildEngineMetadata } from '@/lib/seo'
@@ -56,8 +56,14 @@ type PublicSeoReportRow = {
   report_data: Record<string, any> | null
 }
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+// ISR: render on first request, then serve from cache for 24h.
+// (Was force-dynamic, which re-rendered on every crawler hit.)
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params

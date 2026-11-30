@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 /** Route prefix for public_seo_reports (local pSEO audits). Never use /reports/ for these. */
 const LOCAL_REPORT_PATH_PREFIX = '/local-reports/report'

@@ -7,6 +7,12 @@ import { getPublishedByNicheSlug } from '@/lib/marketData'
 import type { Metadata } from 'next'
 
 export const revalidate = 86400
+// ISR for dynamic segments: render on first request, then cache.
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 type Props = { params: Promise<{ niche: string }> }
 
