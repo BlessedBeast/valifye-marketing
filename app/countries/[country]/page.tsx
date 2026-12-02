@@ -4,6 +4,13 @@ import Link from 'next/link'
 import { ArrowLeft, MapPin } from 'lucide-react'
 import { getCountryMarketData } from '@/lib/marketData'
 
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
+
 type Props = { params: Promise<{ country: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

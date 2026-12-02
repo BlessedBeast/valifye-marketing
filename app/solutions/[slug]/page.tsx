@@ -5,9 +5,14 @@ import { LegacyLayout } from '@/components/solutions/LegacyLayout'
 import { ModernLayout } from '@/components/solutions/ModernLayout'
 import { getSolutionBySlug } from '@/lib/solutionData'
 
-export const dynamic = 'force-dynamic'
+// ISR: render on first request, then serve from cache for 24h.
+// (Was force-dynamic, which re-rendered on every crawler hit.)
+export const revalidate = 86400
 export const dynamicParams = true
-export const revalidate = 0
+
+export async function generateStaticParams() {
+  return []
+}
 
 const SITE_URL = 'https://valifye.com'
 

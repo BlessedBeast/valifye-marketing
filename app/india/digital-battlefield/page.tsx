@@ -12,7 +12,7 @@ import type { LucideIcon } from 'lucide-react'
 
 import { MarketingShell } from '@/components/MarketingShell'
 import { buildCanonical, SITE_URL } from '@/lib/seo'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 const PAGE_TITLE = 'India Digital Battlefield'
 const PAGE_DESCRIPTION =

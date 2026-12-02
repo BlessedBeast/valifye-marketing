@@ -27,8 +27,14 @@ const SITE_URL = 'https://valifye.com'
 
 type Props = { params: Promise<{ slug: string }> }
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+// ISR: render on first request, then serve from cache for 24h.
+// (Was force-dynamic, which re-rendered on every crawler hit.)
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params

@@ -13,7 +13,7 @@ import {
   indiaLocalFeasibilityPath
 } from '@/lib/indiaLocalFeasibilityData'
 import { buildCanonical } from '@/lib/seo'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 const PAGE_TITLE = 'India Local Market Scout Reports'
 const PAGE_DESCRIPTION =

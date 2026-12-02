@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { unstable_noStore as noStore } from 'next/cache'
 import { ArrowRight, Crosshair, MapPin } from 'lucide-react'
 
 import {
@@ -8,7 +7,7 @@ import {
   formatDossierTitle,
   formatSectorLabel
 } from '@/lib/marketsStateHub'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 import { cn } from '@/lib/utils'
 
 const POOL_LIMIT = 64
@@ -134,7 +133,6 @@ async function fetchBlueprintPool(): Promise<BlueprintPreviewRow[]> {
 }
 
 export async function MarketIntelligencePreview() {
-  noStore()
   const pool = await fetchBlueprintPool()
   const n = pickFeaturedCount(pool.length)
   const featured = shufflePick(pool, n)

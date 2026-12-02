@@ -10,7 +10,7 @@ import {
 } from '@/lib/community/comment-schema'
 import { runPreWriteGate, scheduleModeration } from '@/lib/community/moderation'
 import type { RequestFingerprint } from '@/lib/community/types'
-import { rejectCommunityWrite } from '@/lib/community/read-only'
+import { COMMUNITY_IS_READ_ONLY, rejectCommunityWrite } from '@/lib/community/read-only'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { createClient } from '@/utils/supabase/server'
 
@@ -213,7 +213,7 @@ export async function createCommunityComment(
   postSlug: string,
   formData: FormData
 ): Promise<CreateCommentResult> {
-  return rejectCommunityWrite()
+  if (COMMUNITY_IS_READ_ONLY) return rejectCommunityWrite()
 
   const bodyValue = formData.get('body')
   const body = typeof bodyValue === 'string' ? bodyValue : ''

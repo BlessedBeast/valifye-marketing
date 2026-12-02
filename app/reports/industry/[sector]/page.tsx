@@ -8,8 +8,14 @@ import type { ValidationReport } from '@/lib/reportData'
 import { fetchReportsBySlugs } from './actions'
 import { LoadMoreReports } from './LoadMoreReports'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+// ISR: render on first request, then serve from cache for 24h.
+// (Was force-dynamic, which re-rendered on every crawler hit.)
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 const INITIAL_PAGE_SIZE = 50
 

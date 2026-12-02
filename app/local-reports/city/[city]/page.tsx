@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MapPin, Activity, ArrowRight } from 'lucide-react'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
 
@@ -27,8 +27,14 @@ function slugToCityName(slug: string): string {
     .join(' ')
 }
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+// ISR: render on first request, then serve from cache for 24h.
+// (Was force-dynamic, which re-rendered on every crawler hit.)
+export const revalidate = 86400
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return []
+}
 
 export default async function LocalCityHubPage({ params }: Props) {
   const { city } = await params

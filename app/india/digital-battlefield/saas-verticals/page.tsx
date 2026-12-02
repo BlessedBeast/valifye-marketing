@@ -4,7 +4,7 @@ import { MarketingShell } from '@/components/MarketingShell'
 import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { indiaSaasIdeasVerticalPath } from '@/lib/indiaSaasIdeasVerticalData'
 import { SITE_URL } from '@/lib/seo'
-import { createClient } from '@/utils/supabase/server'
+import { createClient } from '@/utils/supabase/public'
 
 export const revalidate = 3600
 
