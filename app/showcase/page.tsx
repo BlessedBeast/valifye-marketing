@@ -15,7 +15,7 @@ function formatTemplateLabel(template: ShowcaseTemplate): string {
     .join(' ')
 }
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Showcase | Valifye Live Intelligence Reports',

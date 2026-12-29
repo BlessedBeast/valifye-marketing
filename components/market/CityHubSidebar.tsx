@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 interface CityHubSidebarProps {
   currentCity: string
@@ -17,6 +18,7 @@ export async function CityHubSidebar({ currentCity, currentNiche }: CityHubSideb
     .neq('niche', currentNiche) // Don't show the one we are currently looking at
     .order('opportunity_score', { ascending: false }) // Show the best ones first
     .limit(4)
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data || data.length === 0) {
     return null

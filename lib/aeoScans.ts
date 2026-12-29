@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 
 import { parseAeoScanPayload } from '@/lib/bpkReportParse'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export type AeoScanListRow = {
   slug: string
@@ -61,6 +62,7 @@ export async function getRecentAeoScans(limit = 50): Promise<AeoScanListRow[]> {
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit)
+  throwIfTransientDbError(error, 'aeo_scans')
 
   if (error) {
     console.error('[aeo_scans] list fetch:', error.message)
@@ -130,6 +132,7 @@ export async function getAeoScanBySlug(
     .select('*')
     .eq('slug', slug)
     .maybeSingle()
+  throwIfTransientDbError(error, 'aeo_scans')
 
   if (error) {
     console.error('[aeo_scans] by slug:', error.message)

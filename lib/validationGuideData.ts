@@ -1,6 +1,7 @@
 import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'validation_guide_pages'
 
@@ -176,6 +177,7 @@ export async function getValidationGuideBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<ValidationGuideRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(

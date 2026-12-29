@@ -4,7 +4,7 @@ import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
 import { getIndustryHubs } from '@/lib/reportData'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export default async function IndustryDirectoryPage() {
   const hubs = await getIndustryHubs()

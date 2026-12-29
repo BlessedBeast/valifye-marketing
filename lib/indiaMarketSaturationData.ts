@@ -2,6 +2,7 @@ import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'india_market_saturation_pages'
 
@@ -168,6 +169,7 @@ export async function getIndiaMarketSaturationBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<MarketSaturationRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -196,6 +198,7 @@ export async function getAllIndiaMarketSaturationSlugs(): Promise<string[]> {
     .from('india_market_saturation_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'india_market_saturation_pages')
 
   if (error) {
     console.error('[india_market_saturation_pages] Build slug fetch failed: %s', error.message)

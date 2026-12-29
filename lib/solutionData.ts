@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'solution_pillars'
 
@@ -748,6 +749,7 @@ export async function getSolutionBySlug(
     .select('*')
     .eq('slug', cleanSlug)
     .maybeSingle<SolutionRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   console.log('[solution_pillars] getSolutionBySlug', {
     slug: cleanSlug,
@@ -780,6 +782,7 @@ export async function getAllSolutions(): Promise<SolutionPillar[]> {
     .select('*')
     .order('title', { ascending: true })
     .limit(LIST_FETCH_LIMIT)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error('[solution_pillars] getAllSolutions:', error.message)

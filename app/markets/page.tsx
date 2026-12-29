@@ -11,8 +11,9 @@ import {
   type GlobalHubSummary
 } from '@/lib/marketsStateHub'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://valifye.com'
 const HUB_URL = `${SITE_URL}/markets`
@@ -40,6 +41,7 @@ async function fetchPublishedRegionKeys(): Promise<string[]> {
     .from('local_business_blueprints')
     .select('region_key')
     .eq('status', 'published')
+  throwIfTransientDbError(error, 'local_business_blueprints')
 
   if (error) {
     console.error('[markets] region keys:', error.message)

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { supabase } from '@/lib/supabase' // 🎯 Use Singleton
+import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors' // 🎯 Use Singleton
 
 interface RelatedMarketsProps {
   currentNiche: string
@@ -23,6 +24,7 @@ export async function RelatedMarkets({
     .neq('city', currentCity)
     .order('opportunity_score', { ascending: false })
     .limit(4)
+  throwIfTransientDbError(error, 'market_data')
 
   const neighbors =
     !error && data

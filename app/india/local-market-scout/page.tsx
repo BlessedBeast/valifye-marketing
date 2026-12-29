@@ -14,12 +14,13 @@ import {
 } from '@/lib/indiaLocalFeasibilityData'
 import { buildCanonical } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const PAGE_TITLE = 'India Local Market Scout Reports'
 const PAGE_DESCRIPTION =
   'Forensic local business feasibility scans for Indian cities — café, gym, clinic, turf, and franchise viability with regulatory context, crowding signals, and category benchmarks.'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: `${PAGE_TITLE} | Valifye`,
@@ -130,6 +131,7 @@ async function fetchCategoryCount(businessCategory: string): Promise<number> {
     .eq('business_category', businessCategory)
     .eq('country', 'India')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'local_feasibility_pages')
 
   if (error) {
     console.error(

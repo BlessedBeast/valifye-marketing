@@ -34,7 +34,7 @@ export async function generateStaticParams() {
   return slugs.map((s) => ({ slug: s }))
 }
 
-export const revalidate = 3600
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 
 type Props = { params: Promise<{ slug: string }> }
 

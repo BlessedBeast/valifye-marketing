@@ -28,8 +28,9 @@ import {
 import { buildMarketPath } from '@/lib/slugify'
 import { extractGlobalRegionHubCode } from '@/lib/marketsStateHub'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError, TransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 export const dynamic = 'force-static'
 
 /**
@@ -115,6 +116,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIdeasSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 1 failed:', error)
         return []
       }
@@ -122,6 +124,7 @@ export default async function sitemap(props: {
       try {
         return await fetchReportsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 2 failed:', error)
         return []
       }
@@ -129,6 +132,7 @@ export default async function sitemap(props: {
       try {
         return await fetchLocalReportsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 3 failed:', error)
         return []
       }
@@ -136,6 +140,7 @@ export default async function sitemap(props: {
       try {
         return await fetchMarketsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 4 failed:', error)
         return []
       }
@@ -143,6 +148,7 @@ export default async function sitemap(props: {
       try {
         return await fetchSolutionsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 5 failed:', error)
         return []
       }
@@ -150,6 +156,7 @@ export default async function sitemap(props: {
       try {
         return await fetchShowcaseSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 6 failed:', error)
         return []
       }
@@ -157,6 +164,7 @@ export default async function sitemap(props: {
       try {
         return await fetchToolsAndBlueprintsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 7 failed:', error)
         return []
       }
@@ -164,6 +172,7 @@ export default async function sitemap(props: {
       try {
         return await fetchCommunityThreadsSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 8 failed:', error)
         return []
       }
@@ -171,6 +180,7 @@ export default async function sitemap(props: {
       try {
         return await fetchProfitableNicheSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 9 failed:', error)
         return []
       }
@@ -178,6 +188,7 @@ export default async function sitemap(props: {
       try {
         return await fetchSaasVerticalSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 10 failed:', error)
         return []
       }
@@ -185,6 +196,7 @@ export default async function sitemap(props: {
       try {
         return await fetchMarketSaturationSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 11 failed:', error)
         return []
       }
@@ -192,6 +204,7 @@ export default async function sitemap(props: {
       try {
         return await fetchShouldIBuildSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 12 failed:', error)
         return []
       }
@@ -199,6 +212,7 @@ export default async function sitemap(props: {
       try {
         return await fetchValidationGuideSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 13 failed:', error)
         return []
       }
@@ -206,6 +220,7 @@ export default async function sitemap(props: {
       try {
         return await fetchLocalOpportunitySitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 14 failed:', error)
         return []
       }
@@ -215,6 +230,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaLocalFeasibilitySitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 16 failed:', error)
         return []
       }
@@ -222,6 +238,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaProfitableNicheSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 17 failed:', error)
         return []
       }
@@ -229,6 +246,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaShouldIBuildSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 18 failed:', error)
         return []
       }
@@ -236,6 +254,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaSaasVerticalSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 19 failed:', error)
         return []
       }
@@ -243,6 +262,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaMarketSaturationSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 20 failed:', error)
         return []
       }
@@ -250,6 +270,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaLocalOpportunitySitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 21 failed:', error)
         return []
       }
@@ -257,6 +278,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaValidationGuideSitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 22 failed:', error)
         return []
       }
@@ -264,6 +286,7 @@ export default async function sitemap(props: {
       try {
         return await fetchIndiaLocalFeasibilityCategorySitemap()
       } catch (error) {
+        if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 23 failed:', error)
         return []
       }
@@ -292,6 +315,7 @@ async function fetchAllRows<Row>(
   const rows: Row[] = []
   for (let from = 0; from < MAX_URLS_PER_SECTION; from += PAGE_SIZE) {
     const { data, error } = await fetchPage(from, from + PAGE_SIZE - 1)
+    throwIfTransientDbError(error, 'sitemap')
     if (error) throw new Error(error.message)
     const batch = data ?? []
     rows.push(...batch)
@@ -480,6 +504,7 @@ async function fetchSolutionsSitemap(): Promise<MetadataRoute.Sitemap> {
     .select('slug')
     .order('slug', { ascending: true })
     .limit(500)
+  throwIfTransientDbError(error, 'solution_pillars')
 
   if (error) throw new Error(error.message)
 
@@ -509,6 +534,7 @@ async function fetchShowcaseSitemap(): Promise<MetadataRoute.Sitemap> {
     .select('slug, created_at')
     .order('created_at', { ascending: false })
     .limit(500)
+  throwIfTransientDbError(error, 'marketing_showcase')
 
   if (error) throw new Error(error.message)
 
@@ -562,9 +588,11 @@ async function fetchToolsAndBlueprintsSitemap(): Promise<MetadataRoute.Sitemap> 
       .select('slug, created_at')
       .order('created_at', { ascending: false })
       .limit(500)
+    throwIfTransientDbError(error, 'bpk_audits')
     if (error) throw new Error(error.message)
     blueprintRows = blueprintRows.concat((data ?? []) as BlueprintSlugRow[])
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error('[sitemap] Section 7 (bpk_audits) failed:', error)
   }
 
@@ -574,9 +602,11 @@ async function fetchToolsAndBlueprintsSitemap(): Promise<MetadataRoute.Sitemap> 
       .select('slug, created_at')
       .order('created_at', { ascending: false })
       .limit(500)
+    throwIfTransientDbError(error, 'aeo_scans')
     if (error) throw new Error(error.message)
     blueprintRows = blueprintRows.concat((data ?? []) as BlueprintSlugRow[])
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error('[sitemap] Section 7 (aeo_scans) failed:', error)
   }
 

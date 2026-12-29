@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { VerdictType } from '@/lib/reportData'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'india_saas_ideas_vertical_pages'
 
@@ -164,6 +165,7 @@ export async function getIndiaSaasIdeasVerticalBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<SaasIdeasVerticalRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -192,6 +194,7 @@ export async function getAllIndiaSaasIdeasVerticalSlugs(): Promise<string[]> {
     .from('india_saas_ideas_vertical_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'india_saas_ideas_vertical_pages')
 
   if (error) {
     console.error('[india_saas_ideas_vertical_pages] Build slug fetch failed: %s', error.message)

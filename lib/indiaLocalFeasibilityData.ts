@@ -5,6 +5,7 @@ import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'local_feasibility_pages'
 const INDIA_COUNTRY = 'India'
@@ -271,6 +272,7 @@ export async function getIndiaLocalFeasibilityHubRows(options?: {
   }
 
   const { data, error } = await query.order('created_at', { ascending: false })
+  throwIfTransientDbError(error, 'indiaLocalFeasibilityData')
 
   if (error) {
     console.error(
@@ -309,6 +311,7 @@ export async function getIndiaLocalFeasibilityBySlug(
     .eq('country', INDIA_COUNTRY)
     .eq('is_published', true)
     .maybeSingle<LocalFeasibilityRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -338,6 +341,7 @@ export async function getAllIndiaLocalFeasibilitySlugs(): Promise<string[]> {
     .select('slug')
     .eq('country', INDIA_COUNTRY)
     .eq('is_published', true)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(

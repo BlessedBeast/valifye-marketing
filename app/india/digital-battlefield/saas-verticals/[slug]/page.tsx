@@ -22,7 +22,7 @@ import { SITE_URL } from '@/lib/seo'
 
 export const dynamicParams = true
 
-export const revalidate = 3600
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 
 export async function generateStaticParams() {
   const slugs = await getAllIndiaSaasIdeasVerticalSlugs()

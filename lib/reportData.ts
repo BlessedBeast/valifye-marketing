@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export type VerdictType = 'BUILD' | 'PIVOT' | 'KILL'
 
@@ -98,6 +99,7 @@ const TABLE_NAME = 'verdict_reports'
  */
 export async function getReportBySlug(slug: string): Promise<ValidationReport | null> {
   const { data, error } = await supabase.from(TABLE_NAME).select('*').eq('slug', slug).maybeSingle()
+  throwIfTransientDbError(error, TABLE_NAME)
   if (error || !data) return null
 
   return {
@@ -118,6 +120,7 @@ export async function getReportsList(limit = 50): Promise<ValidationReport[]> {
     .eq('is_published', true)
     .order('created_at', { ascending: false })
     .limit(limit)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error || !Array.isArray(data)) return []
 
@@ -137,6 +140,7 @@ export async function getIndustryHubs(): Promise<VerdictIndustryHub[]> {
     .from('verdict_industry_hubs')
     .select('industry_name, report_count, top_verdicts, sector_slug')
     .order('report_count', { ascending: false })
+  throwIfTransientDbError(error, 'verdict_industry_hubs')
 
   if (error || !Array.isArray(data)) {
     console.error('Industry hubs fetch error:', error)
@@ -168,6 +172,7 @@ export async function getIndustryHubBySectorSlug(sectorSlug: string): Promise<Ve
     .select('industry_name, report_count, top_verdicts, all_slugs')
     .eq('sector_slug', sectorSlug)
     .maybeSingle()
+  throwIfTransientDbError(error, 'verdict_industry_hubs')
 
   if (error || !data) {
     if (error) console.error('Industry hub fetch error:', error)
@@ -211,6 +216,7 @@ export async function getLatestReports(limit: number): Promise<LatestHomeReport[
     .eq('is_published', true)
     .order('published_at', { ascending: false })
     .limit(limit)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error || !Array.isArray(data)) {
     if (error) console.error('getLatestReports:', error.message)
@@ -237,6 +243,7 @@ export async function getReportsBySlugs(slugs: string[]): Promise<ValidationRepo
     .select('slug, idea_title, final_verdict, overall_integrity_score, forensic_narrative, experiment_data, is_published, created_at')
     .in('slug', slugs)
     .eq('is_published', true)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error || !Array.isArray(data)) return []
 

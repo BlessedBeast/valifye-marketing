@@ -1,4 +1,4 @@
-import { google } from 'googleapis'
+import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
 
 import { wrapQStashCronHandler } from '@/lib/qstash/cron-verify'
@@ -48,20 +48,14 @@ async function handler(): Promise<Response> {
       rows.map((r) => r.id)
     )
 
-  if (baseUrl) {
-    for (const row of rows) {
-      try {
-        await fetch(
-          `${baseUrl}/api/revalidate?slug=${row.slug}&secret=${process.env.REVALIDATION_SECRET}`
-        )
-      } catch {
-        console.error('Revalidate failed for:', row.slug)
-      }
-    }
-  }
+  for (const row of rows) revalidatePath(`/ideas/${row.slug}`)
+  revalidatePath('/ideas')
+  revalidatePath('/ideas/directory')
 
   if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON && isProductionUrl && baseUrl) {
     try {
+      // Large library: load it only when there is something to submit.
+      const { google } = await import('googleapis')
       const auth = new google.auth.GoogleAuth({
         credentials: JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON),
         scopes: ['https://www.googleapis.com/auth/indexing'],

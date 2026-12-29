@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { localOpportunityPath } from '@/lib/localOpportunityData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 86400
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Regional Opportunity Maps | Valifye',
@@ -30,6 +31,7 @@ export default async function LocalOpportunitiesHubPage() {
     .select('slug, meta_title, city_name, state_or_country, overall_opportunity_score')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'local_opportunity_pages')
 
   if (error) {
     console.error('[local-opportunities hub] Fetch failed:', error.message)

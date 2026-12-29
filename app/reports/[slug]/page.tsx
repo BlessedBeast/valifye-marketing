@@ -17,9 +17,8 @@ import { buildEngineMetadata } from '@/lib/seo'
 import type { ExperimentData, LogicAudit, UnitEconomics } from '@/lib/reportData'
 import { IndustryIntelligenceBridge } from '@/components/IndustryIntelligenceBridge'
 
-// ISR: render on first request, then serve from cache for 24h.
-// (Was force-dynamic, which re-rendered on every crawler hit.)
-export const revalidate = 86400
+// ISR: render on first request, then serve from cache.
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 export const dynamicParams = true
 
 export async function generateStaticParams() {

@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { VerdictType } from '@/lib/reportData'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'india_should_i_build_pages'
 
@@ -202,6 +203,7 @@ export async function getIndiaShouldIBuildBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<ShouldIBuildRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -225,6 +227,7 @@ export async function getAllIndiaShouldIBuildSlugs(): Promise<string[]> {
     .from('india_should_i_build_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'india_should_i_build_pages')
 
   if (error) {
     console.error('[india_should_i_build_pages] Build slug fetch failed: %s', error.message)

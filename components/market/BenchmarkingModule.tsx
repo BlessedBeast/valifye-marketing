@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase' // 🎯 Use Singleton
 import { getMarketVerdict } from '@/lib/utils'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 interface BenchmarkingModuleProps {
   currentCityScore: number
@@ -19,6 +20,7 @@ export async function BenchmarkingModule({
     .select('opportunity_score, data_source')
     .eq('niche', niche)
     .ilike('data_source', `%${region.toUpperCase()}%`)
+  throwIfTransientDbError(error, 'market_data')
 
   const scores =
     !error && data

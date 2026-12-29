@@ -22,16 +22,18 @@ import { generateFaqSchema } from '@/lib/seo/generateFaqSchema'
 import { generateHowToSchema } from '@/lib/seo/generateHowToSchema'
 import { SITE_URL } from '@/lib/seo'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export const dynamicParams = true
 
-export const revalidate = 3600
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 
 export async function generateStaticParams() {
   const { data, error } = await supabaseAdmin
     .from('should_i_build_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'should_i_build_pages')
 
   if (error) {
     console.error('Build fetch failed for should_i_build_pages:', error)

@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import type { Idea } from '@/lib/ideaData'
 import type { HeatType, ConfidenceType, TrendType, BusinessShape } from '@/lib/ideaData'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 /**
  * 🛡️ Validator's Bulletproof JSON Parser
@@ -113,6 +114,7 @@ export async function getIdeaBySlug(slug: string): Promise<Idea | null> {
     .select(SELECT_COLS)
     .eq('slug', slug)
     .maybeSingle()
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data) {
     if (error) console.error("❌ getIdeaBySlug Error:", error.message);
@@ -130,6 +132,7 @@ export async function getPublishedSlugs(limit: number): Promise<{ slug: string }
     .select('slug')
     .eq('status', 'published')
     .limit(limit)
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data) return []
   return data as { slug: string }[]
@@ -149,6 +152,7 @@ export async function getSameNicheIdeas(
     .eq('status', 'published')
     .neq('slug', currentSlug)
     .limit(10)
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data) return []
   return (data as MarketDataRow[]).map(mapRowToIdea) as any
@@ -165,6 +169,7 @@ export async function getCountryMarketData(country: string): Promise<CountryMark
     .select('region, city, opportunity_score, niche')
     .eq('status', 'published')
     .eq('region', region)
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data || !data.length) return null
 
@@ -210,6 +215,7 @@ export async function getUniqueNiches(): Promise<{ niche: string; nicheSlug: str
     .from('market_data')
     .select('niche')
     .eq('status', 'published')
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data) return []
 
@@ -238,6 +244,7 @@ export async function getPublishedByNicheSlug(
     .from('market_data')
     .select('slug, city, niche')
     .eq('status', 'published')
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !data) return []
 
@@ -261,6 +268,7 @@ export async function getLatestIdeas(limit: number): Promise<LatestHomeIdea[]> {
     .eq('status', 'published')
     .order('published_at', { ascending: false })
     .limit(limit)
+  throwIfTransientDbError(error, 'market_data')
 
   if (error || !Array.isArray(data)) {
     if (error) console.error('getLatestIdeas:', error.message)

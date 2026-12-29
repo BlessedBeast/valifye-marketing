@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { profitableNichePath } from '@/lib/profitableNicheData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Profitable Niches | Valifye',
@@ -30,6 +31,7 @@ export default async function ProfitableNichesHubPage() {
     .select('slug, meta_title, niche_name, whitespace_score, verdict')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'profitable_niche_pages')
 
   if (error) {
     console.error('[profitable-niches hub] Fetch failed:', error.message)

@@ -32,7 +32,7 @@ const PAGE_URL = `${SITE_URL}/reports`
 const PAGE_DESCRIPTION =
   'The Intelligence Pathfinder. Choose your battleground: forensic local market audits for brick-and-mortar founders, or competitive intelligence for SaaS and AI builders.'
 
-export const revalidate = 300
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Intelligence Pathfinder | Forensic Business Intelligence',

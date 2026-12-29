@@ -16,10 +16,10 @@ import { buildCanonical } from '@/lib/seo'
 import { buildMarketPath } from '@/lib/slugify'
 import { createClient } from '@/utils/supabase/public'
 import { cn } from '@/lib/utils'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-// ISR: render on first request, then serve from cache for 24h.
-// (Was force-dynamic, which re-rendered on every crawler hit.)
-export const revalidate = 86400
+// ISR: render on first request, then serve from cache.
+export const revalidate = 604800 // 7 days
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -54,6 +54,7 @@ async function fetchBlueprintsForHub(
     .select('region_key, region_label, sector, business_model, meta_title')
     .eq('status', 'published')
     .limit(10000)
+  throwIfTransientDbError(error, 'local_business_blueprints')
 
   if (error) {
     console.error('[markets/state] fetch:', error.message)

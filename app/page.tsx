@@ -25,7 +25,7 @@ import { shouldIBuildPath } from '@/lib/shouldIBuildData'
 import { validationGuidePath } from '@/lib/validationGuideData'
 
 // Cache the homepage and refresh hourly (was rendered on every request).
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Valifye | Forensic Market Intelligence Engine for Founders',

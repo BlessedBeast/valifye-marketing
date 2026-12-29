@@ -10,7 +10,7 @@ const HUB_URL = `${SITE_URL}/digital-battlefield`
 const PAGE_DESCRIPTION =
   'Forensic competitive intelligence and blue-ocean pivot playbooks for SaaS and AI operators. Every report exposes moats, pricing whitespace, complaint signals, and the recommended angle of attack.'
 
-export const revalidate = 300
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Digital Battlefield Hub | SaaS & AI Strategy Audits',

@@ -6,7 +6,7 @@ import { getBlueprintFeed } from '@/lib/blueprintsFeed'
 import { buildCanonical } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://valifye.com'
 

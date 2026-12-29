@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { indiaValidationGuidePath } from '@/lib/indiaValidationGuideData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Validation Execution Guides | Valifye',
@@ -30,6 +31,7 @@ export default async function ValidationGuidesHubPage() {
     .select('slug, meta_title, guide_title, startup_type, time_to_validate')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'india_validation_guide_pages')
 
   if (error) {
     console.error('[india/digital-battlefield/validation-guides hub] Fetch failed:', error.message)

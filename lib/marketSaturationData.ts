@@ -1,6 +1,7 @@
 import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'market_saturation_pages'
 
@@ -170,6 +171,7 @@ export async function getMarketSaturationBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<MarketSaturationRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
