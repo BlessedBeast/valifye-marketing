@@ -51,7 +51,6 @@ export const dynamic = 'force-static'
  *   5 — /solutions/{slug}                   <- solution_pillars
  *   6 — /showcase/{slug}                    <- marketing_showcase
  *   7 — /tools/* (static routes) + /blueprints/{slug} <- bpk_audits + aeo_scans
- *   8 — /community/{slug}                   <- posts (status active/archived only)
  *   9 — /profitable-niches/{slug}           <- profitable_niche_pages (is_published = true)
  *  10 — /saas-verticals/{slug}               <- saas_ideas_vertical_pages (is_published = true)
  *  11 — /market-saturation/{slug}            <- market_saturation_pages (is_published = true)
@@ -69,8 +68,9 @@ export const dynamic = 'force-static'
  *  23 — /india/local-market-scout/category/{slug} <- local_feasibility_categories (is_published = true)
  */
 
+// 8 (community threads) was removed; the other ids keep their public URLs.
 const SECTION_IDS = [
-  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+  0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
 ] as const
 
 /** Sitemap protocol hard limit per file. */
@@ -83,7 +83,6 @@ type SupabaseClient = Awaited<ReturnType<typeof createClient>>
 
 const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/`, lastModified: new Date().toISOString(), changeFrequency: 'daily', priority: 1.0 },
-  { url: `${SITE_URL}/community`, lastModified: new Date().toISOString(), changeFrequency: 'always', priority: 0.9 },
   { url: `${SITE_URL}/solutions`, lastModified: new Date().toISOString(), changeFrequency: 'weekly', priority: 0.8 },
   { url: `${SITE_URL}/showcase`, lastModified: new Date().toISOString(), changeFrequency: 'monthly', priority: 0.8 },
   { url: `${SITE_URL}/tools`, lastModified: new Date().toISOString(), changeFrequency: 'monthly', priority: 0.75 },
@@ -166,14 +165,6 @@ export default async function sitemap(props: {
       } catch (error) {
         if (error instanceof TransientDbError) throw error
         console.error('[sitemap] Section 7 failed:', error)
-        return []
-      }
-    case 8:
-      try {
-        return await fetchCommunityThreadsSitemap()
-      } catch (error) {
-        if (error instanceof TransientDbError) throw error
-        console.error('[sitemap] Section 8 failed:', error)
         return []
       }
     case 9:
@@ -624,43 +615,6 @@ async function fetchToolsAndBlueprintsSitemap(): Promise<MetadataRoute.Sitemap> 
   }
 
   return [...toolEntries, ...blueprintEntries]
-}
-
-/* ------------------------------------------------------------------ */
-/* Section 8: Community threads -> /community/{slug}                   */
-/* ------------------------------------------------------------------ */
-
-interface PostRow {
-  slug: string
-  status: 'active' | 'archived'
-  created_at: string | null
-}
-
-async function fetchCommunityThreadsSitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase: SupabaseClient = await createClient()
-
-  // Threads live at /community/{slug} (app/community/[slug]/page.tsx) — the
-  // spec's /community/thread/{id} route does not exist in this app.
-  // 'removed' posts are excluded at the query level and can never leak through.
-  // NEEDS VERIFICATION: posts has NO updated_at column (types/supabase.ts), so
-  // created_at is the lastmod source and the sort key.
-  const rows = await fetchAllRows<PostRow>((from, to) =>
-    supabase
-      .from('posts')
-      .select('slug, status, created_at')
-      .in('status', ['active', 'archived'])
-      .order('created_at', { ascending: false })
-      .range(from, to)
-  )
-
-  return rows
-    .filter((row) => isNonEmptyString(row.slug))
-    .map((row) => ({
-      url: `${SITE_URL}/community/${row.slug}`,
-      lastModified: row.created_at ?? undefined,
-      changeFrequency: row.status === 'active' ? ('daily' as const) : ('monthly' as const),
-      priority: row.status === 'active' ? 0.7 : 0.4,
-    }))
 }
 
 /* ------------------------------------------------------------------ */

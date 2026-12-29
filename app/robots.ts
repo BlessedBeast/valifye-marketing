@@ -31,10 +31,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: [
           '/api/',
-          '/auth/',
           '/ideas/debug',
-          '/community/new',
-          '/community/settings',
         ],
       },
       {

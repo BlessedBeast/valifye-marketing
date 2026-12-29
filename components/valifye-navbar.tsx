@@ -13,7 +13,6 @@ import {
   RESOURCES_NAV_ITEMS,
   type NavDropdownItem
 } from '@/components/navbar-dropdown'
-import { NavbarAuthButtons } from '@/components/navbar-auth-buttons'
 import { cn } from '@/lib/utils'
 
 /** Tools hub + calculators */
@@ -66,7 +65,6 @@ function MobileAccordionLink({ item, onNavigate }: { item: NavDropdownItem; onNa
 
 export function ValifyeNavbar() {
   const pathname = usePathname()
-  const isCommunityRoute = pathname?.startsWith('/community') ?? false
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [intelOpen, setIntelOpen] = useState(false)
@@ -146,17 +144,6 @@ export function ValifyeNavbar() {
             </div>
 
             <Link
-              href="/community"
-              className={cn(
-                'inline-flex h-11 items-center rounded-lg px-3 font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors',
-                pathActive(pathname, '/community')
-                  ? 'text-[#f5a623]'
-                  : 'text-white hover:text-[#f5a623]'
-              )}
-            >
-              Founders Lounge
-            </Link>
-            <Link
               href="/markets"
               className={cn(
                 'inline-flex h-11 items-center rounded-lg px-3 font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors',
@@ -190,7 +177,6 @@ export function ValifyeNavbar() {
               Tools
             </Link>
 
-            {!isCommunityRoute ? <NavbarAuthButtons variant="desktop" /> : null}
           </nav>
 
           {/* Mobile toggle */}
@@ -287,13 +273,6 @@ export function ValifyeNavbar() {
               </div>
 
               <Link
-                href="/community"
-                onClick={closeDrawer}
-                className="min-h-[48px] border-b border-[#1f2937] py-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-white"
-              >
-                Founders Lounge
-              </Link>
-              <Link
                 href="/markets"
                 onClick={closeDrawer}
                 className="min-h-[48px] border-b border-[#1f2937] py-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-white"
@@ -314,12 +293,6 @@ export function ValifyeNavbar() {
               >
                 Tools
               </Link>
-
-              {!isCommunityRoute ? (
-                <div className="mt-auto w-full shrink-0 border-t border-[#1f2937] pt-4">
-                  <NavbarAuthButtons variant="mobile" />
-                </div>
-              ) : null}
             </motion.div>
           </>
         ) : null}

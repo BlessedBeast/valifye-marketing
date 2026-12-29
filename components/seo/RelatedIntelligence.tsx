@@ -203,7 +203,6 @@ function buildCrossLinks(props: RelatedIntelligenceProps): CrossLink[] {
     }
 
     case 'validation': {
-      links.push({ href: '/community', label: 'Founders Lounge' })
       links.push(
         resolveSpokeOrHub(
           'validation',
@@ -289,7 +288,7 @@ export async function RelatedIntelligence(props: RelatedIntelligenceProps) {
         ) : null}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
+      <div className="grid gap-8 md:grid-cols-2">
         <div className="space-y-3">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500">
             Deep Dive Reports
@@ -331,24 +330,6 @@ export async function RelatedIntelligence(props: RelatedIntelligenceProps) {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="space-y-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-zinc-500">
-            Community
-          </p>
-          <Link
-            href="/community"
-            className="group block rounded-lg border border-zinc-800/90 bg-zinc-900/40 p-4 transition-colors hover:border-amber-500/40"
-          >
-            <p className="inline-flex items-center gap-2 font-mono text-sm font-semibold text-amber-400/90 transition-colors group-hover:text-amber-300">
-              Ask This in the Founders Lounge
-              <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-              Get feedback from founders who&apos;ve built in this space
-            </p>
-          </Link>
         </div>
       </div>
 

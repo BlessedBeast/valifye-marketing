@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
         destination: "/local-reports/report/:slug",
         permanent: true,
       },
+      // The Founders Lounge community was removed.
+      { source: "/community/:path*", destination: "/", permanent: true },
+      { source: "/founders-lounge", destination: "/", permanent: true },
       ...pseoRedirects,
     ];
   },

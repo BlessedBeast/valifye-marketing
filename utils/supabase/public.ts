@@ -1,13 +1,10 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 
 /**
- * Cookie-free Supabase client for reading PUBLIC data on the server.
+ * Cookie-free Supabase client for reading public data on the server.
  *
- * Unlike `utils/supabase/server.ts`, this never calls `cookies()`, so pages
- * that use it stay eligible for static rendering / ISR instead of being
- * forced into per-request rendering (which burns Vercel Active CPU on every
- * crawler hit). Use the cookie-based client only where the signed-in user
- * matters (community, auth, server actions).
+ * It never calls `cookies()`, so pages that use it can be cached. Reading
+ * cookies would make them render on every request.
  */
 export async function createClient() {
   return createSupabaseClient(
