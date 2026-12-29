@@ -13,6 +13,7 @@ import { createClient } from '@/utils/supabase/public'
 import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
 import { buildCanonical, buildEngineMetadata } from '@/lib/seo'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const DeliveryMarginCalculator = NextDynamic(
   () =>
@@ -56,9 +57,8 @@ type PublicSeoReportRow = {
   report_data: Record<string, any> | null
 }
 
-// ISR: render on first request, then serve from cache for 24h.
-// (Was force-dynamic, which re-rendered on every crawler hit.)
-export const revalidate = 86400
+// ISR: render on first request, then serve from cache.
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -74,7 +74,7 @@ export async function generateMetadata({
   const cleanSlug = decodeURIComponent(slug)
   const supabase = await createClient()
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('public_seo_reports')
     .select('idea_title, location_label, slug, meta_description')
     .eq('slug', cleanSlug)
@@ -84,6 +84,7 @@ export async function generateMetadata({
       location_label: string | null
       meta_description: string | null
     }>()
+  throwIfTransientDbError(error, 'public_seo_reports')
 
   if (!data) {
     return { title: 'Local market audit | Valifye' }
@@ -210,6 +211,7 @@ export default async function LocalSeoReportPage({ params }: Props) {
     .select('slug, idea_title, business_type, location_label, logic_score, report_type, report_data')
     .eq('slug', cleanSlug)
     .maybeSingle<PublicSeoReportRow>()
+  throwIfTransientDbError(error, 'public_seo_reports')
 
   if (error) {
     console.error('Supabase Fetch Error (public_seo_reports):', error)

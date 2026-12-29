@@ -7,7 +7,7 @@ import { getAllSolutions } from '@/lib/solutionData'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://valifye.com'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Solutions | Valifye Forensic Intelligence',

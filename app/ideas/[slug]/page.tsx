@@ -1,4 +1,4 @@
-export const revalidate = 86400
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 // ISR for dynamic segments: render on first request, then cache.
 export const dynamicParams = true
 

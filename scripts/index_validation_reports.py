@@ -12,6 +12,8 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
+from refresh_site import refresh_paths
+
 # --- PRODUCTION CONFIGURATION ---
 INDEXING_LIMIT = 100  # Conservative batch for validation reports
 THROTTLE_DELAY = 1.5 
@@ -51,6 +53,7 @@ def main():
         print("📭 No new validation reports. Factory idle.")
         return
 
+    live_paths = []
     success_count = 0
     skip_count = 0
 
@@ -78,9 +81,13 @@ def main():
             
             print(f"✅ Indexed & Live: {slug}")
             success_count += 1
+            live_paths.append(f"/reports/{slug}")
             time.sleep(THROTTLE_DELAY)
         except Exception as e:
             print(f"❌ Error indexing {slug}: {e}")
+
+    if live_paths:
+        refresh_paths(live_paths + ["/reports", "/"])
 
     print("-" * 30)
     print(f"🏁 BATCH COMPLETE | Success: {success_count} | Skipped: {skip_count}")

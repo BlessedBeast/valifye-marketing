@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { VerdictType } from '@/lib/reportData'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError, TransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'india_profitable_niche_pages'
 
@@ -163,6 +164,7 @@ function normalizeProfitableNicheRow(row: ProfitableNicheRow): ProfitableNichePa
       date_modified: dateModified
     }
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error(
       '[india_profitable_niche_pages] Detail row normalization failed for slug "%s":',
       asString(row.slug),
@@ -201,6 +203,7 @@ function normalizeIndiaProfitableNicheHubRow(
       verdict: asString(row.verdict)
     }
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error(
       '[india_profitable_niche_pages] Hub row normalization failed for slug "%s":',
       asString(row.slug),
@@ -228,6 +231,7 @@ export async function getIndiaProfitableNicheBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<ProfitableNicheRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -248,6 +252,7 @@ export async function getIndiaProfitableNicheBySlug(
       normalizeProfitableNicheRow
     )
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error(
       '[india_profitable_niche_pages] Unexpected normalization error for slug "%s":',
       cleanSlug,
@@ -268,6 +273,7 @@ export async function getIndiaProfitableNicheHubRows(): Promise<
     .select('slug, meta_title, niche_name, whitespace_score, verdict')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -286,6 +292,7 @@ export async function getIndiaProfitableNicheHubRows(): Promise<
       )
       if (normalized) rows.push(normalized)
     } catch (error) {
+      if (error instanceof TransientDbError) throw error
       console.error(
         '[india_profitable_niche_pages] Hub row mapping failed:',
         error,
@@ -306,6 +313,7 @@ export async function getAllIndiaProfitableNicheSlugs(): Promise<string[]> {
     .from('india_profitable_niche_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'india_profitable_niche_pages')
 
   if (error) {
     console.error('[india_profitable_niche_pages] Build slug fetch failed: %s', error.message)

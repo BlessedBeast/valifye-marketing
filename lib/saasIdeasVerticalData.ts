@@ -2,6 +2,7 @@ import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import type { VerdictType } from '@/lib/reportData'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'saas_ideas_vertical_pages'
 
@@ -161,6 +162,7 @@ export async function getSaasIdeasVerticalBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<SaasIdeasVerticalRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(

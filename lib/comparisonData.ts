@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'comparison_vault'
 
@@ -450,6 +451,7 @@ export async function getComparisonBySlug(
     .select('*')
     .eq('slug', cleanSlug)
     .maybeSingle<ComparisonRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -488,6 +490,7 @@ export async function getComparisonList(
       : query
 
   const { data, error } = await finalQuery
+  throwIfTransientDbError(error, 'comparisonData')
 
   if (error) {
     console.error(

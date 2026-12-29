@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { marketSaturationPath } from '@/lib/marketSaturationData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Market Saturation Audits | Valifye',
@@ -30,6 +31,7 @@ export default async function MarketSaturationHubPage() {
     .select('slug, meta_title, market_name, saturation_score, saturation_verdict')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'market_saturation_pages')
 
   if (error) {
     console.error('[market-saturation hub] Fetch failed:', error.message)

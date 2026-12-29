@@ -19,16 +19,18 @@ import { generateFaqSchema } from '@/lib/seo/generateFaqSchema'
 import { generateItemListSchema } from '@/lib/seo/generateItemListSchema'
 import { SITE_URL } from '@/lib/seo'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export const dynamicParams = true
 
-export const revalidate = 3600
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 
 export async function generateStaticParams() {
   const { data, error } = await supabaseAdmin
     .from('saas_ideas_vertical_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'saas_ideas_vertical_pages')
 
   if (error) {
     console.error('Build fetch failed for saas_ideas_vertical_pages:', error)

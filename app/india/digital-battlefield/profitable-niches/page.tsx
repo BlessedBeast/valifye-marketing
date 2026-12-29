@@ -8,8 +8,9 @@ import {
   type IndiaProfitableNicheHubRow,
 } from '@/lib/indiaProfitableNicheData'
 import { SITE_URL } from '@/lib/seo'
+import { TransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Profitable Niches | Valifye',
@@ -41,6 +42,7 @@ export default async function ProfitableNichesHubPage() {
   try {
     gridItems = mapHubGridItems(rows)
   } catch (error) {
+    if (error instanceof TransientDbError) throw error
     console.error(
       '[india/digital-battlefield/profitable-niches hub] Grid mapping failed:',
       error

@@ -12,6 +12,8 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
+from refresh_site import refresh_paths
+
 # --- PRODUCTION CONFIGURATION 2026 ---
 PUBLISH_LIMIT = 250    # Total niches to move from draft -> live on the site
 INDEXING_LIMIT = 190   # Google daily limit is 200; we stay safe at 190
@@ -96,6 +98,7 @@ def main():
 
     print(f"🏗️  Processing {len(rows)} drafts for Valifye.com...")
 
+    live_paths = []
     published_count = 0
     indexed_count = 0
 
@@ -113,6 +116,7 @@ def main():
         try:
             publish_row(supabase, row_id)
             published_count += 1
+            live_paths.append(f"/ideas/{slug}")
             print(f"🚀 Published: {slug}")
         except Exception as e:
             print(f"❌ Failed to publish {slug}: {e}")
@@ -128,6 +132,9 @@ def main():
                 }).eq("id", row_id).execute()
                 indexed_count += 1
                 time.sleep(THROTTLE_DELAY) # Avoid hitting API too fast
+
+    if live_paths:
+        refresh_paths(live_paths + ["/ideas", "/ideas/directory", "/"])
 
     print("-" * 30)
     print(f"🏁 MISSION COMPLETE")

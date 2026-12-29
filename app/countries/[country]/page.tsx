@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, MapPin } from 'lucide-react'
 import { getCountryMarketData } from '@/lib/marketData'
 
-export const revalidate = 86400
+export const revalidate = 604800 // 7 days
 export const dynamicParams = true
 
 export async function generateStaticParams() {

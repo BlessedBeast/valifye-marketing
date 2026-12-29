@@ -2,6 +2,7 @@ import { safeNormalizePseoRow } from '@/lib/pseoNormalize'
 import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'local_feasibility_categories'
 
@@ -137,6 +138,7 @@ export async function getAllIndiaLocalFeasibilityCategories(): Promise<
     )
     .eq('is_published', true)
     .order('display_order', { ascending: true })
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -169,6 +171,7 @@ export async function getIndiaLocalFeasibilityCategoryBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<LocalFeasibilityCategoryRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -197,6 +200,7 @@ export async function getAllIndiaLocalFeasibilityCategorySlugs(): Promise<string
     .from(TABLE_NAME)
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(

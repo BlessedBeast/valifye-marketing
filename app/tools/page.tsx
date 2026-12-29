@@ -80,7 +80,7 @@ const TOOLS = [
   }
 ] as const
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export default function ToolsHubPage() {
   return (

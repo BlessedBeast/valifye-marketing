@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { saasIdeasVerticalPath } from '@/lib/saasIdeasVerticalData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'SaaS Vertical Playbooks | Valifye',
@@ -29,6 +30,7 @@ export default async function SaasVerticalsHubPage() {
     .select('slug, meta_title, vertical_name, vertical_market_size')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'saas_ideas_vertical_pages')
 
   if (error) {
     console.error('[saas-verticals hub] Fetch failed:', error.message)

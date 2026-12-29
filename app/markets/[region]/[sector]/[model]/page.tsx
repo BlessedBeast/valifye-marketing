@@ -21,10 +21,10 @@ import { buildCanonical } from '@/lib/seo'
 import { buildMarketPath } from '@/lib/slugify'
 import { createClient } from '@/utils/supabase/public'
 import { cn } from '@/lib/utils'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-// ISR: render on first request, then serve from cache for 24h.
-// (Was force-dynamic, which re-rendered on every crawler hit.)
-export const revalidate = 86400
+// ISR: render on first request, then serve from cache.
+export const revalidate = 2592000 // 30 days; /api/revalidate refreshes sooner
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -136,6 +136,7 @@ async function fetchPublishedBlueprint(
     .eq('slug', fullSlug)
     .eq('status', 'published')
     .maybeSingle<LocalBusinessBlueprintRow>()
+  throwIfTransientDbError(error, 'local_business_blueprints')
 
   if (error || !data) return null
   return data

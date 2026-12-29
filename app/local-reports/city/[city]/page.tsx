@@ -4,6 +4,7 @@ import { MapPin, Activity, ArrowRight } from 'lucide-react'
 import { createClient } from '@/utils/supabase/public'
 import { ValifyeNavbar } from '@/components/valifye-navbar'
 import { ValifyeFooter } from '@/components/valifye-footer'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 type Props = { params: Promise<{ city: string }> }
 
@@ -27,9 +28,8 @@ function slugToCityName(slug: string): string {
     .join(' ')
 }
 
-// ISR: render on first request, then serve from cache for 24h.
-// (Was force-dynamic, which re-rendered on every crawler hit.)
-export const revalidate = 86400
+// ISR: render on first request, then serve from cache.
+export const revalidate = 604800 // 7 days
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -52,6 +52,7 @@ export default async function LocalCityHubPage({ params }: Props) {
     .select('city_name, region')
     .ilike('city_name', formattedCityName)
     .maybeSingle<LocalCityHubRow>()
+  throwIfTransientDbError(error, 'local_city_hubs')
 
   if (error) {
     console.error('Supabase Fetch Error (local city hub):', error)
@@ -68,6 +69,7 @@ export default async function LocalCityHubPage({ params }: Props) {
     .ilike('location_label', `%${formattedCityName}%`)
     .order('published_at', { ascending: false })
     .limit(100)
+  throwIfTransientDbError(reportsError, 'public_seo_reports')
 
   if (reportsError) {
     console.error('Supabase Fetch Error (public_seo_reports city feed):', reportsError)

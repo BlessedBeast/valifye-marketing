@@ -9,6 +9,7 @@ import {
 } from '@/lib/marketsStateHub'
 import { createClient } from '@/utils/supabase/public'
 import { cn } from '@/lib/utils'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const POOL_LIMIT = 64
 const AEO_PREVIEW_MAX = 200
@@ -124,6 +125,7 @@ async function fetchBlueprintPool(): Promise<BlueprintPreviewRow[]> {
     .select('region_key, sector, business_model, meta_title, executive_verdict, aeo_summary')
     .eq('status', 'published')
     .limit(POOL_LIMIT)
+  throwIfTransientDbError(error, 'local_business_blueprints')
 
   if (error) {
     console.error('[MarketIntelligencePreview]', error.message)

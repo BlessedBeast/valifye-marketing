@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MapPin, Activity, Database, ArrowRight, ShieldAlert, Globe } from 'lucide-react'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 86400
+export const revalidate = 604800 // 7 days
 export const dynamicParams = true
 
 export async function generateStaticParams() {
@@ -52,6 +53,7 @@ export default async function CityHubPage({ params }: Props) {
     .ilike('city', formattedCityName)
     .eq('status', 'published')
     .order('published_at', { ascending: false })
+  throwIfTransientDbError(error, 'market_data')
 
   if (error) {
     console.error('Supabase Fetch Error (city hub):', error)

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export type ShowcaseTemplate =
   | 'scout'
@@ -248,6 +249,7 @@ export async function getMarketingShowcaseBySlug(
     .select('*')
     .eq('slug', cleanSlug)
     .maybeSingle<MarketingShowcaseRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error || !data) {
     if (error) console.error('Supabase Fetch Error (marketing_showcase):', error)
@@ -268,6 +270,7 @@ export async function getAllShowcaseReports(): Promise<MarketingShowcaseReport[]
     .select('*')
     .order('created_at', { ascending: false })
     .limit(SHOWCASE_LIST_LIMIT)
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error('[marketing_showcase] getAllShowcaseReports:', error.message)
@@ -316,6 +319,7 @@ export async function getShowcaseList(
     .from(TABLE_NAME)
     .select('*')
     .order('created_at', { ascending: false })
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(

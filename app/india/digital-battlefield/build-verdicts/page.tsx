@@ -5,8 +5,9 @@ import { PseoHubGrid } from '@/components/pseo/PseoHubGrid'
 import { indiaShouldIBuildPath } from '@/lib/indiaShouldIBuildData'
 import { SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Build / Pivot / Kill Verdicts | Valifye',
@@ -30,6 +31,7 @@ export default async function BuildVerdictsHubPage() {
     .select('slug, meta_title, product_name, verdict, whitespace_score')
     .eq('is_published', true)
     .order('updated_at', { ascending: false })
+  throwIfTransientDbError(error, 'india_should_i_build_pages')
 
   if (error) {
     console.error('[india/digital-battlefield/build-verdicts hub] Fetch failed:', error.message)

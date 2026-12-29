@@ -25,7 +25,7 @@ const HUB_URL = `${SITE_URL}/compare`
 const PAGE_DESCRIPTION =
   'Forensic, evidence-backed audits of the world\u2019s leading market intelligence tools. Compare Valifye against indie, enterprise, and local incumbents \u2014 real data, no hallucinations.'
 
-export const revalidate = 300
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: 'Compare Valifye: Forensic Market Intelligence vs. Competitors',

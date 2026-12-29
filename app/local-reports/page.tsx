@@ -1,7 +1,8 @@
 import { createClient } from '@/utils/supabase/public'
 import { CityDirectoryClient, LocalCityHubRow } from './CityDirectoryClient'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export default async function LocalReportsDirectoryPage() {
   const supabase = await createClient()
@@ -10,6 +11,7 @@ export default async function LocalReportsDirectoryPage() {
     .from('local_city_hubs')
     .select('id, city_name, region, report_count, top_reports')
     .order('city_name', { ascending: true })
+  throwIfTransientDbError(error, 'local_city_hubs')
 
   if (error) {
     console.error('Supabase Fetch Error (local_city_hubs):', error)

@@ -6,7 +6,7 @@ import { ValifyeFooter } from '@/components/valifye-footer'
 import { getPublishedByNicheSlug } from '@/lib/marketData'
 import type { Metadata } from 'next'
 
-export const revalidate = 86400
+export const revalidate = 604800 // 7 days
 // ISR for dynamic segments: render on first request, then cache.
 export const dynamicParams = true
 

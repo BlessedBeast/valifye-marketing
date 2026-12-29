@@ -13,12 +13,13 @@ import type { LucideIcon } from 'lucide-react'
 import { MarketingShell } from '@/components/MarketingShell'
 import { buildCanonical, SITE_URL } from '@/lib/seo'
 import { createClient } from '@/utils/supabase/public'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const PAGE_TITLE = 'India Digital Battlefield'
 const PAGE_DESCRIPTION =
   'SaaS and software market validation for Indian founders — society management, coaching platforms, GST billing, and the niches nobody else is covering.'
 
-export const revalidate = 3600
+export const revalidate = 86400 // 1 day
 
 export const metadata: Metadata = {
   title: `${PAGE_TITLE} | Valifye`,
@@ -151,6 +152,7 @@ async function fetchPublishedCount(table: string): Promise<number> {
     .from(table)
     .select('id', { count: 'exact', head: true })
     .eq('is_published', true)
+  throwIfTransientDbError(error, table)
 
   if (error) {
     console.error(`[${table}] published count fetch failed:`, error.message)

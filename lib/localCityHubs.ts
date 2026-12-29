@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export interface TopReportSummary {
   slug: string
@@ -37,6 +38,7 @@ export async function getCityHubBySlug(slug: string): Promise<LocalCityHub | nul
     .select('city_name, region, report_count, top_reports, all_slugs')
     .ilike('city_name', cityName)
     .maybeSingle()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error('Local city hub fetch error:', error)

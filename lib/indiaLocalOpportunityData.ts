@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import type { VerdictType } from '@/lib/reportData'
 import type { FaqItem } from '@/lib/seo/generateFaqSchema'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 const TABLE_NAME = 'india_local_opportunity_pages'
 
@@ -229,6 +230,7 @@ export async function getIndiaLocalOpportunityBySlug(
     .eq('slug', cleanSlug)
     .eq('is_published', true)
     .maybeSingle<LocalOpportunityRow>()
+  throwIfTransientDbError(error, TABLE_NAME)
 
   if (error) {
     console.error(
@@ -257,6 +259,7 @@ export async function getAllIndiaLocalOpportunitySlugs(): Promise<string[]> {
     .from('india_local_opportunity_pages')
     .select('slug')
     .eq('is_published', true)
+  throwIfTransientDbError(error, 'india_local_opportunity_pages')
 
   if (error) {
     console.error('[india_local_opportunity_pages] Build slug fetch failed: %s', error.message)

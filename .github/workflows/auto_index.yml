@@ -31,6 +31,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REVALIDATION_SECRET: ${{ secrets.REVALIDATION_SECRET }}
         run: |
           echo "🩹 PHASE 1: Repairing Slugs..."
           if [ -f "scripts/migrate_sloppy_slugs.py" ]; then python scripts/migrate_sloppy_slugs.py; fi

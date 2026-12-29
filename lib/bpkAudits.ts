@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { throwIfTransientDbError } from '@/lib/dbErrors'
 
 export type BpkAuditListRow = {
   slug: string
@@ -52,6 +53,7 @@ export async function getRecentBpkAudits(
     .select('slug, idea_input, verdict_status, created_at')
     .order('created_at', { ascending: false })
     .limit(limit)
+  throwIfTransientDbError(error, 'bpk_audits')
 
   if (error) {
     console.error('[bpk_audits] list fetch:', error.message)
@@ -128,6 +130,7 @@ export async function getBpkAuditBySlug(
     .select('*')
     .eq('slug', slug)
     .maybeSingle()
+  throwIfTransientDbError(error, 'bpk_audits')
 
   if (error) {
     console.error('[bpk_audits] by slug:', error.message)
